@@ -1,0 +1,6 @@
+{
+  "name": "DevCore — مركز قيادة المطور وإدارة المهام بالذكاء الاصطناعي",
+  "description": "مساحة عمل موحدة لمطور Full Stack لإدارة المهام اليومية بالذكاء الاصطناعي، تحليل الإنتاجية التلقائي، مركز النشر، اختبار الـ API، السجلات المركزية، وخزنة متغيرات البيئة.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

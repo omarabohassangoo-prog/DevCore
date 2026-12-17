@@ -1,0 +1,310 @@
+================================================================================
+       MEGA MASTER PROJECT SPECIFICATION & AI BUILD PROMPT: DEVCORE
+================================================================================
+Project Name: DevCore (Unified Developer Workspace, Production & Workflow Hub)
+Target Persona: Senior Full Stack Developer
+Primary Tech Stack: TypeScript (.ts / .tsx), Next.js (App Router), SQLite, Prisma ORM
+UI Language & Direction: Arabic (ar) with Full Right-to-Left (RTL) Support
+Version: 4.0.0 (Ultra-Detailed AI-Ready Production Blueprint)
+================================================================================
+
+1. ROLE & DIRECTIVES FOR THE AI CODING AGENT
+--------------------------------------------------------------------------------
+Act as a Principal Full Stack Architect and Senior UI/UX Engineer. Your task is
+to design, architect, and generate the COMPLETE, runnable codebase for "DevCore"
+from scratch based strictly on this specification.
+
+Mandatory Execution Rules:
+1. Strict TypeScript: ALL backend logic, database scripts, API routes, and
+   utilities must be `.ts`. ALL React components and pages must be `.tsx`.
+   Enable `"strict": true` in `tsconfig.json`.
+2. Zero Placeholders: Do NOT write `// TODO`, `// implement later`, or mock
+   empty functions. Every button, form, modal, chart, and API route must be
+   fully functional and wired to SQLite.
+3. Single-File SQLite Database: Use SQLite (`file:./devcore.db`) managed with
+   Prisma ORM (`@prisma/client`). All queries must be type-safe.
+4. Full Arabic (RTL) Interface: Every visible UI string (navigation, headers,
+   buttons, tooltips, table columns, form labels, validation errors, toast
+   notifications, and empty states) must be written in fluent, modern,
+   professional Arabic with `<html lang="ar" dir="rtl">`.
+5. Smart Bidirectional (BiDi) Handling: Keep ALL technical content—code
+   snippets, JSON payloads, SQL queries, URLs, HTTP methods (`GET`, `POST`),
+   commit hashes, environment keys (`DATABASE_URL`), and trace IDs—strictly
+   inside `dir="ltr"` containers using a monospace font.
+
+2. EXECUTIVE SUMMARY & VALUE PROPOSITION
+--------------------------------------------------------------------------------
+DevCore is a local-first, self-hosted command center built specifically for a
+Senior Full Stack Developer. It eliminates context switching across disparate
+tools by unifying the entire Software Development Life Cycle (SDLC) into one
+blazing-fast dashboard:
+- Production & Deployment Control (Versions, CI/CD Status, One-Click Rollbacks)
+- API Hub & Live Endpoint Inspector (CORS-free proxy testing & latency tracking)
+- SQLite Database & Workflow Health Monitor (Inspect tables, query metrics)
+- Sprint Tasks & Developer Workflow Board (Kanban + Status Tracking)
+- Centralized Logs, Trace Inspection & Smart Alerting (P1–P4 Incidents)
+- Encrypted Environment Secrets Vault (`.env` export & masking)
+- Automated Audit Trail & Role-Based Access Control (RBAC)
+
+3. MANDATORY TECH STACK & DEPENDENCIES
+--------------------------------------------------------------------------------
+- Core Framework: Next.js 15+ (App Router), React 19+, TypeScript 5+.
+- Styling & Layout: Tailwind CSS (RTL-aware utilities: `ms-`, `me-`, `ps-`,
+  `pe-`, `start-`, `end-`), Lucide React Icons.
+- Typography (`next/font/google`):
+  * Arabic UI: `Cairo` or `IBM Plex Sans Arabic` (weights 400, 500, 600, 700).
+  * Code/Technical: `JetBrains Mono` (applied to `dir="ltr"` blocks).
+- Data Visualization: `recharts` (AreaChart, BarChart, PieChart) with Arabic
+  tooltips and responsive containers.
+- Forms & Validation: `react-hook-form` + `@hookform/resolvers` + `zod` (shared
+  validation schemas between client and server).
+- State & Server Cache: `@tanstack/react-query` + `zustand` (for UI filters,
+  active project selector, and sidebar state).
+- Notifications: `sonner` (Arabic toast notifications positioned bottom-left
+  for RTL ergonomics).
+- Database & ORM: SQLite + Prisma ORM (`prisma`, `@prisma/client`).
+- Security & Auth: `bcryptjs` (password hashing), `jose` (Edge-compatible JWT
+  in HTTP-only cookies), native Node.js `crypto` (AES-256-GCM encryption for
+  environment secrets).
+
+4. COMPLETE DATABASE SCHEMA (PRISMA + SQLITE)
+--------------------------------------------------------------------------------
+Create `prisma/schema.prisma` using `provider = "sqlite"` with these models:
+
+1. `User`
+   - `id` String @id @default(cuid())
+   - `name` String
+   - `email` String @unique
+   - `passwordHash` String
+   - `role` String @default("SENIOR_DEV") // "ADMIN" | "SENIOR_DEV" | "DEVOPS" | "VIEWER"
+   - `createdAt` DateTime @default(now())
+   - Relations: `projects`, `tasks`, `auditLogs`
+
+2. `Project`
+   - `id` String @id @default(cuid())
+   - `name` String
+   - `slug` String @unique
+   - `description` String?
+   - `repoUrl` String?
+   - `techStack` String? // Comma-separated e.g. "Next.js,TS,SQLite"
+   - `environment` String @default("LOCAL") // "LOCAL" | "STAGING" | "PRODUCTION"
+   - `status` String @default("ACTIVE") // "ACTIVE" | "MAINTENANCE" | "ARCHIVED"
+   - `ownerId` String (FK -> User.id)
+   - `createdAt` DateTime @default(now())
+   - `updatedAt` DateTime @updatedAt
+   - Relations: `endpoints`, `deployments`, `logs`, `secrets`, `alerts`, `tasks`
+
+3. `WorkflowTask` (Developer Task & Production Workflow Tracking)
+   - `id` String @id @default(cuid())
+   - `projectId` String (FK -> Project.id, onDelete: Cascade)
+   - `assigneeId` String? (FK -> User.id)
+   - `title` String
+   - `description` String?
+   - `status` String @default("TODO") // "TODO" | "IN_PROGRESS" | "CODE_REVIEW" | "DONE"
+   - `priority` String @default("MEDIUM") // "LOW" | "MEDIUM" | "HIGH" | "URGENT"
+   - `dueDate` DateTime?
+   - `createdAt` DateTime @default(now())
+   - `updatedAt` DateTime @updatedAt
+
+4. `ApiEndpoint`
+   - `id` String @id @default(cuid())
+   - `projectId` String (FK -> Project.id, onDelete: Cascade)
+   - `name` String
+   - `method` String // "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
+   - `url` String
+   - `headersJson` String @default("{}")
+   - `bodyJson` String?
+   - `avgLatencyMs` Int @default(0)
+   - `lastStatus` Int?
+   - `lastTestedAt` DateTime?
+   - `createdAt` DateTime @default(now())
+
+5. `Deployment`
+   - `id` String @id @default(cuid())
+   - `projectId` String (FK -> Project.id, onDelete: Cascade)
+   - `version` String // e.g., "v2.4.1"
+   - `branch` String @default("main")
+   - `commitHash` String
+   - `environment` String @default("PRODUCTION")
+   - `status` String // "SUCCESS" | "FAILED" | "BUILDING" | "ROLLED_BACK"
+   - `durationSec` Int @default(0)
+   - `deployedBy` String
+   - `notes` String?
+   - `createdAt` DateTime @default(now())
+
+6. `SystemLog`
+   - `id` String @id @default(cuid())
+   - `projectId` String (FK -> Project.id, onDelete: Cascade)
+   - `traceId` String
+   - `level` String // "INFO" | "WARN" | "ERROR" | "CRITICAL"
+   - `serviceName` String
+   - `message` String
+   - `metadataJson` String?
+   - `createdAt` DateTime @default(now())
+   - Indexes: `@@index([traceId])`, `@@index([level])`, `@@index([createdAt])`
+
+7. `EnvSecret`
+   - `id` String @id @default(cuid())
+   - `projectId` String (FK -> Project.id, onDelete: Cascade)
+   - `key` String
+   - `encryptedValue` String
+   - `environment` String @default("DEVELOPMENT") // "DEVELOPMENT" | "STAGING" | "PRODUCTION"
+   - `updatedAt` DateTime @updatedAt
+   - Unique: `@@unique([projectId, key, environment])`
+
+8. `Alert`
+   - `id` String @id @default(cuid())
+   - `projectId` String (FK -> Project.id, onDelete: Cascade)
+   - `title` String
+   - `description` String?
+   - `priority` String // "P1" | "P2" | "P3" | "P4"
+   - `status` String @default("OPEN") // "OPEN" | "ACKNOWLEDGED" | "RESOLVED"
+   - `createdAt` DateTime @default(now())
+   - `resolvedAt` DateTime?
+
+9. `AuditLog`
+   - `id` String @id @default(cuid())
+   - `userId` String (FK -> User.id)
+   - `action` String // e.g. "DEPLOY_ROLLBACK", "SECRET_CREATED", "PROJECT_DELETED"
+   - `resourceType` String
+   - `resourceId` String
+   - `details` String?
+   - `createdAt` DateTime @default(now())
+
+5. DETAILED MODULES & USER WORKFLOWS (ARABIC UI)
+--------------------------------------------------------------------------------
+1. Overview Dashboard (`/`) - "لوحة القيادة الرئيسية"
+   - 4 KPI Cards: إجمالي المشاريع النشطة, متوسط زمن الاستجابة (ms),
+     نسبة نجاح النشر (%), التنبيهات الحرجة المفتوحة (P1/P2).
+   - Interactive Recharts AreaChart: Request Latency & Error Rate over time.
+   - BarChart: Deployments breakdown (ناجح / فاشل / متراجع عنه).
+   - Recent System Logs & Workflow Tasks quick-view tables.
+
+2. Projects Manager (`/projects`) - "إدارة المشاريع"
+   - Full CRUD modal/drawer with Zod validation.
+   - Search by name/tech stack and filter by Environment (الكل / إنتاج / تجريبي / محلي).
+   - Quick links from each project card to its Endpoints, Deployments, and Logs.
+
+3. Workflow & Kanban Board (`/workflow`) - "إدارة سير العمل والمهام"
+   - 4 Arabic columns: قيد الانتظار (`TODO`), جاري التنفيذ (`IN_PROGRESS`),
+     مراجعة الكود (`CODE_REVIEW`), مكتمل (`DONE`).
+   - Create, edit, delete tasks, filter by project & priority, and change status
+     with instant optimistic UI updates via TanStack Query.
+
+4. API Hub & Live Tester (`/api-hub`) - "مركز اختبار الـ API"
+   - Split-pane developer layout: Saved endpoints list + Request Builder &
+     Response Viewer (`dir="ltr"`).
+   - Execute real HTTP requests via `POST /api/proxy` to bypass browser CORS.
+   - Automatically measure response time (`ms`), capture HTTP status code,
+     update `avgLatencyMs` & `lastStatus` in SQLite, and pretty-print JSON.
+
+5. Deployments & Rollback Center (`/deployments`) - "مركز النشر والتراجع"
+   - Table/Timeline of all deployments with version tags, branch, commit hash
+     (`dir="ltr"`), duration, and colored status badges.
+   - Working "تراجع فوري (Rollback)" button with confirmation dialog that marks
+     the deployment as `ROLLED_BACK`, creates a `SystemLog` entry, and records
+     an `AuditLog`.
+
+6. Centralized Logs & Trace Viewer (`/logs`) - "السجلات المركزية"
+   - Fast search by message or `traceId`.
+   - Filter pills by Level (`INFO`, `WARN`, `ERROR`, `CRITICAL`) and Service.
+   - Click any row to expand and inspect formatted `metadataJson` (`dir="ltr"`).
+
+7. Environment Secrets Vault (`/secrets`) - "خزنة متغيرات البيئة"
+   - Add/edit/delete `KEY=VALUE` secrets grouped by Project & Environment.
+   - Values stored encrypted in SQLite via AES-256-GCM (`src/lib/crypto.ts`).
+   - Masked by default (`••••••••••••`) with Show/Hide toggle, Copy button, and
+     "تصدير ملف .env" download button.
+
+8. Alerts & Incident Manager (`/alerts`) - "التنبيهات والحوادث"
+   - Filter by priority (`P1`–`P4`) and status.
+   - One-click workflow transitions: استلام التنبيه (`ACKNOWLEDGED`) ->
+     إغلاق كـ تم الحل (`RESOLVED`).
+
+9. Authentication (`/login`) - "تسجيل الدخول"
+   - Clean RTL login screen with email/password validation.
+   - JWT stored in `HttpOnly`, `SameSite=Lax` cookie.
+   - Middleware (`src/middleware.ts`) protects all dashboard routes and APIs.
+
+6. BACKEND API ROUTES (NEXT.JS ROUTE HANDLERS)
+--------------------------------------------------------------------------------
+Implement all routes under `src/app/api/**/route.ts` with consistent JSON
+responses (`{ success: boolean, data?: T, error?: string }`) and Zod checks:
+- Auth: `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
+- Dashboard: `GET /api/dashboard/stats` (SQLite aggregations)
+- Projects: `GET/POST /api/projects`, `GET/PATCH/DELETE /api/projects/[id]`
+- Workflow Tasks: `GET/POST /api/tasks`, `PATCH/DELETE /api/tasks/[id]`
+- API Hub: `GET/POST /api/endpoints`, `PATCH/DELETE /api/endpoints/[id]`,
+  `POST /api/proxy`
+- Deployments: `GET/POST /api/deployments`,
+  `POST /api/deployments/[id]/rollback`
+- Logs: `GET/POST /api/logs`
+- Secrets: `GET/POST /api/secrets`, `DELETE /api/secrets/[id]`,
+  `GET /api/secrets/export`
+- Alerts: `GET/POST /api/alerts`, `PATCH /api/alerts/[id]`
+- Audit: `GET /api/audit`
+
+7. FOLDER & FILE STRUCTURE
+--------------------------------------------------------------------------------
+/prisma/
+  schema.prisma
+  seed.ts
+/src/
+  middleware.ts
+  /app/
+    layout.tsx          (lang="ar" dir="rtl", Arabic font, Theme & Query providers)
+    globals.css         (Tailwind directives + custom scrollbar + RTL tweaks)
+    page.tsx            (Overview Dashboard)
+    /login/page.tsx
+    /projects/page.tsx
+    /workflow/page.tsx
+    /api-hub/page.tsx
+    /deployments/page.tsx
+    /logs/page.tsx
+    /secrets/page.tsx
+    /alerts/page.tsx
+    /api/**             (All Route Handlers listed above)
+  /components/
+    Sidebar.tsx         (Fixed RIGHT-side RTL navigation)
+    Header.tsx          (Global search, theme toggle, user menu)
+    KpiCard.tsx
+    Charts.tsx
+    CodeViewer.tsx      (LTR monospace JSON/SQL viewer with copy button)
+    StatusBadge.tsx
+  /lib/
+    db.ts               (Prisma singleton for SQLite)
+    auth.ts             (JWT sign/verify + bcrypt helpers)
+    crypto.ts           (AES-256-GCM encrypt/decrypt for EnvSecret)
+    validators.ts       (All shared Zod schemas)
+    utils.ts            (Arabic date formatting, classnames `cn`)
+
+8. UI/UX DESIGN SYSTEM & ARABIC ERGONOMICS
+--------------------------------------------------------------------------------
+- Default Theme: Modern Developer Dark Mode (`bg-slate-950`, cards `bg-slate-900`,
+  borders `border-slate-800`, primary accent `indigo-500`, success `emerald-500`,
+  warning `amber-500`, danger `rose-500`) with a working Light Mode toggle.
+- Sidebar positioned on the RIGHT side (`right-0`) on desktop, collapsible
+  drawer on mobile.
+- Skeleton loaders for every table/chart while fetching.
+- Clear Arabic empty states with actionable primary buttons.
+
+9. SEED DATA & SETUP DOCUMENTATION
+--------------------------------------------------------------------------------
+Create `prisma/seed.ts` populating:
+- Default Admin: `admin@devcore.local` / `Admin@123456`
+- 3 realistic Arabic software projects (e.g., نظام التجارة الإلكترونية,
+  منصة إدارة المخزون, بوابة المدفوعات).
+- 8+ API endpoints, 10+ Workflow tasks across all 4 Kanban columns,
+  8+ Deployments, 15+ System logs with trace IDs, 6 encrypted secrets,
+  and 5 Alerts (`P1`–`P4`).
+
+Provide a `README.md` with exact copy-paste terminal commands to:
+1. Install dependencies (`npm install`)
+2. Configure `.env` (`DATABASE_URL="file:./devcore.db"`, `JWT_SECRET`, `ENCRYPTION_KEY`)
+3. Push schema (`npx prisma db push`)
+4. Seed database (`npx tsx prisma/seed.ts`)
+5. Run the app (`npm run dev`)
+
+================================================================================
+                        END OF SPECIFICATION (v4.0.0)
+================================================================================

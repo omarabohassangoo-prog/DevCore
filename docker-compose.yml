@@ -1,0 +1,20 @@
+services:
+  devcore:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: devcore-app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATABASE_PATH: /app/data/devcore.db
+    volumes:
+      - devcore_data:/app/data
+
+volumes:
+  devcore_data:
